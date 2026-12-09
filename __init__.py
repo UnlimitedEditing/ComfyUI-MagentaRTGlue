@@ -21,6 +21,9 @@ import folder_paths
 
 MAGENTA_ROOT = os.path.join(folder_paths.models_dir, "magenta")
 os.environ.setdefault("MAGENTA_HOME", MAGENTA_ROOT)  # magenta_rt appends /magenta-rt-v3
+# v1 run: XLA "Failed to get configs ... No candidates could be compiled" on an RTX 5090 (sm_120) with the bare JAX
+# CUDA13 plugin. Skip Triton GEMM fusion (needs ptxas) and let cuBLAS do the matmuls; harmless where Triton works.
+os.environ["XLA_FLAGS"] = (os.environ.get("XLA_FLAGS", "") + " --xla_gpu_enable_triton_gemm=false").strip()
 
 _CACHE = {}
 
